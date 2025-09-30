@@ -3,997 +3,1362 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>珠海市第九中学 - 预约信息验证系统</title>
-    <!-- 引入Font Awesome图标库 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", "Arial", sans-serif; }
-        
-        body { 
-            /* 背景图片设置：居中显示，固定定位，全屏覆盖 */
-            background: url('https://picsum.photos/id/1067/1920/1080') no-repeat center center fixed;
-            background-size: cover;
-            padding: 20px;
-            position: relative;
-            min-height: 100vh;
-            transition: background-image 0.3s ease;
-        }
-        
-        /* 背景遮罩层，增强文字可读性 */
-        body::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(255, 255, 255, 0.85);
-            z-index: -1;
-        }
-        
-        .container { 
-            max-width: 700px; 
-            margin: 30px auto; 
-            background: white; 
-            padding: 30px; 
-            border-radius: 12px; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.15); 
-            position: relative;
-            overflow: hidden;
-        }
-        
-        /* 顶部学校标识区域 */
-        .school-header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid #f0f0f0;
-        }
-        
-        /* 学校标识(logo)样式与位置 */
-        .school-badge {
-            width: 100px;
-            height: 100px;
-            background-color: #1a73e8;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: bold;
-            font-size: 16px;
-            text-align: center;
-            padding: 10px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-            margin: 0 auto 15px;
-            background-size: cover;
-            background-position: center;
-            transition: all 0.3s ease;
-        }
-        
-        h1 { 
-            text-align: center; 
-            color: #1a73e8; 
-            margin-bottom: 10px; 
-            font-size: 24px; 
-            line-height: 1.4;
-        }
-        
-        .school-subtitle {
-            text-align: center;
-            color: #666;
-            font-size: 14px;
-            margin-bottom: 20px;
-        }
-        
-        .input-group { 
-            margin-bottom: 20px; 
-        }
-        
-        label { 
-            display: block; 
-            margin-bottom: 8px; 
-            color: #555; 
-            font-weight: 500; 
-            font-size: 15px;
-        }
-        
-        #phoneInput, #adminPassword { 
-            width: 100%; 
-            padding: 14px; 
-            border: 1px solid #ddd; 
-            border-radius: 6px; 
-            font-size: 16px;
-            transition: border-color 0.3s, box-shadow 0.3s;
-        }
-        
-        #phoneInput:focus, #adminPassword:focus {
-            border-color: #1a73e8;
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
-        }
-        
-        .btn { 
-            padding: 10px 16px; 
-            background: #1a73e8; 
-            color: white; 
-            border: none; 
-            border-radius: 6px; 
-            font-size: 14px; 
-            cursor: pointer; 
-            transition: all 0.3s;
-            font-weight: 500;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-        }
-        
-        .btn:hover { 
-            background: #0d5bbc; 
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-        }
-        
-        .btn:active {
-            transform: translateY(0);
-        }
-        
-        /* 后台管理按钮样式 */
-        .btn-admin {
-            background: #fbbc05;
-            color: #333;
-            width: 100%;
-            margin-top: 15px;
-            padding: 12px;
-        }
-        
-        .btn-admin:hover {
-            background: #f9a825;
-        }
-        
-        .btn-full {
-            width: 100%;
-            padding: 14px;
-            font-size: 16px;
-            margin-bottom: 12px;
-        }
-        
-        .btn-upload { 
-            background: #34a853; 
-        }
-        
-        .btn-upload:hover { 
-            background: #2a8644; 
-        }
-        
-        .btn-close { 
-            background: #5f6368; 
-        }
-        
-        .btn-close:hover { 
-            background: #424242; 
-        }
-        
-        /* 重置数据按钮样式 - 使用红色强调 */
-        .btn-reset {
-            background: #ea4335;
-        }
-        
-        .btn-reset:hover {
-            background: #d93025;
-        }
-        
-        /* 设为默认按钮样式 - 使用紫色强调 */
-        .btn-set-default {
-            background: #8e24aa;
-        }
-        
-        .btn-set-default:hover {
-            background: #7b1fa2;
-        }
-        
-        .upload-area { 
-            margin: 25px 0; 
-            padding: 25px; 
-            border: 2px dashed #ddd; 
-            border-radius: 8px; 
-            text-align: center; 
-            background-color: #f9f9f9;
-            display: none; /* 默认隐藏上传区域 */
-            animation: fadeIn 0.5s;
-        }
-        
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        /* 图片上传控制区 */
-        .image-controls {
-            margin: 20px 0;
-            padding: 15px;
-            background-color: #f0f7ff;
-            border-radius: 8px;
-        }
-        
-        .image-control-group {
-            margin-bottom: 15px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-            align-items: center;
-        }
-        
-        .image-control-group:last-child {
-            margin-bottom: 0;
-        }
-        
-        .image-control-group label {
-            flex-basis: 100%;
-        }
-        
-        .image-btn {
-            flex: 1;
-            min-width: 120px;
-        }
-        
-        #fileInput, #bgImageInput, #logoImageInput { display: none; }
-        
-        .upload-text { 
-            color: #666; 
-            margin-bottom: 15px; 
-            line-height: 1.6;
-        }
-        
-        .result { 
-            padding: 18px; 
-            border-radius: 6px; 
-            display: none; 
-            margin-top: 20px;
-            animation: fadeIn 0.5s;
-        }
-        
-        .success { 
-            background: #e6f4ea; 
-            color: #137333; 
-            border: 1px solid #b7e1cd; 
-        }
-        
-        .fail { 
-            background: #fce8e6; 
-            color: #d93025; 
-            border: 1px solid #f8d7da; 
-        }
-        
-        .warning { 
-            background: #fff8e6; 
-            color: #e37400; 
-            border: 1px solid #ffe0b2; 
-        }
-        
-        .result p { 
-            margin: 10px 0; 
-            font-size: 15px; 
-            line-height: 1.6;
-        }
-        
-        .section-divider { 
-            margin: 25px 0; 
-            height: 1px; 
-            background: #eee; 
-            position: relative;
-        }
-        
-        .section-divider::after {
-            content: "或";
-            position: absolute;
-            left: 50%;
-            top: -10px;
-            transform: translateX(-50%);
-            background: white;
-            padding: 0 10px;
-            color: #999;
-            font-size: 14px;
-        }
-        
-        .upload-log { 
-            max-height: 200px; 
-            overflow-y: auto; 
-            margin-top: 20px; 
-            margin-bottom: 20px;
-            padding: 15px; 
-            border: 1px solid #eee; 
-            border-radius: 6px; 
-            background-color: white;
-        }
-        
-        .log-item { 
-            margin: 6px 0; 
-            padding: 6px; 
-            font-size: 14px; 
-            border-radius: 4px;
-            transition: background-color 0.2s;
-        }
-        
-        .log-item:hover {
-            background-color: #f5f5f5;
-        }
-        
-        .log-success { 
-            color: #137333; 
-        }
-        
-        .log-error { 
-            color: #d93025; 
-        }
-        
-        .admin-login {
-            margin: 20px 0;
-            padding: 20px;
-            background-color: #f8f9fa;
-            border-radius: 8px;
-            display: none;
-            animation: fadeIn 0.5s;
-        }
-        
-        .footer {
-            text-align: center;
-            margin-top: 30px;
-            color: #777;
-            font-size: 14px;
-            padding-top: 15px;
-            border-top: 1px solid #eee;
-        }
-        
-        /* 功能区域卡片样式 */
-        .feature-card {
-            background: #f9f9f9;
-            border-radius: 8px;
-            padding: 20px;
-            margin-bottom: 25px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-        
-        .feature-card h3 {
-            color: #1a73e8;
-            margin-bottom: 15px;
-            font-size: 18px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        
-        /* 响应式设计：在小屏幕设备上调整布局 */
-        @media (max-width: 768px) {
-            .container {
-                padding: 20px;
-                margin: 15px;
+    <title>珠海市第九中学 - 校友返校活动</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 引入xlsx库用于解析Excel文件 -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E40AF', // 深蓝色作为主色调
+                        secondary: '#F97316', // 橙色作为辅助色
+                        school: {
+                            blue: '#1E40AF',
+                            orange: '#F97316',
+                            gray: '#6B7280',
+                            light: '#F3F4F6'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
             }
-            
-            h1 {
-                font-size: 20px;
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
             }
-            
-            .school-badge {
-                width: 80px;
-                height: 80px;
-                font-size: 14px;
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
             }
-            
-            .image-control-group {
-                flex-direction: column;
-                align-items: stretch;
+            .card-hover {
+                transition: all 0.3s ease;
             }
-            
-            .image-btn {
-                width: 100%;
-                margin-right: 0;
-                margin-bottom: 10px;
+            .card-hover:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            }
+            .file-drop-area {
+                border: 2px dashed #1E40AF;
+                transition: all 0.3s ease;
+            }
+            .file-drop-area.active {
+                background-color: rgba(30, 64, 175, 0.1);
+                border-color: #F97316;
             }
         }
     </style>
 </head>
-<body>
-    <div class="container">
-        <!-- 顶部学校标识区域 -->
-        <div class="school-header">
-            <!-- 学校logo位置：位于页面顶部中央 -->
-            <div class="school-badge">珠海九中</div>
-            <h1>珠海市第九中学预约信息验证系统</h1>
-            <div class="school-subtitle">访客快速查询与管理平台</div>
-        </div>
-        
-        <!-- 查询区域 - 功能卡片样式 -->
-        <div class="feature-card">
-            <h3><i class="fas fa-search"></i> 访客查询</h3>
-            <div class="input-group">
-                <label for="phoneInput">请输入预约手机号查询</label>
-                <input type="tel" id="phoneInput" placeholder="例如：138****1234" maxlength="11">
-            </div>
-            <button class="btn btn-full" id="queryBtn">
-                <i class="fas fa-search"></i> 查询预约信息
-            </button>
-            
-            <!-- 后台管理按钮移至此处 -->
-            <button class="btn btn-admin" id="adminBtn">
-                <i class="fas fa-shield-alt"></i> 后台管理入口
-            </button>
-        </div>
-        
-        <!-- 后台管理登录区域 -->
-        <div class="admin-login" id="adminLogin">
-            <h3><i class="fas fa-cog"></i> 系统管理</h3>
-            <div class="input-group">
-                <label for="adminPassword">请输入管理员密码</label>
-                <input type="password" id="adminPassword" placeholder="输入管理密码">
-            </div>
-            <button class="btn btn-full" id="loginBtn">
-                <i class="fas fa-sign-in-alt"></i> 登录管理系统
-            </button>
-        </div>
-        
-        <!-- 上传区域 (默认隐藏) -->
-        <div class="upload-area" id="uploadArea">
-            <h3><i class="fas fa-database"></i> 数据管理</h3>
-            
-            <!-- 图片上传控制区 -->
-            <div class="image-controls">
-                <h4 style="margin-bottom: 15px; color: #1a73e8; font-size: 16px;">自定义图片设置</h4>
-                
-                <div class="image-control-group">
-                    <label>背景图片设置：</label>
-                    <button class="btn image-btn" id="bgImageBtn">
-                        <i class="fas fa-image"></i> 上传图片
-                    </button>
-                    <button class="btn btn-set-default image-btn" id="setBgAsDefaultBtn">
-                        <i class="fas fa-check-circle"></i> 设为默认
-                    </button>
-                    <button class="btn btn-close image-btn" id="resetBgBtn">
-                        <i class="fas fa-undo"></i> 恢复默认
-                    </button>
-                    <input type="file" id="bgImageInput" accept="image/*">
+<body class="bg-gray-50 font-sans">
+    <!-- 导航栏 -->
+    <header class="bg-white shadow-md fixed w-full z-50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="bg-school-blue text-white p-2 rounded-lg">
+                    <i class="fa fa-graduation-cap text-2xl"></i>
                 </div>
-                
-                <div class="image-control-group">
-                    <label>学校Logo设置：</label>
-                    <button class="btn image-btn" id="logoImageBtn">
-                        <i class="fas fa-upload"></i> 上传Logo
-                    </button>
-                    <button class="btn btn-set-default image-btn" id="setLogoAsDefaultBtn">
-                        <i class="fas fa-check-circle"></i> 设为默认
-                    </button>
-                    <button class="btn btn-close image-btn" id="resetLogoBtn">
-                        <i class="fas fa-undo"></i> 恢复默认
-                    </button>
-                    <input type="file" id="logoImageInput" accept="image/*">
+                <div>
+                    <h1 class="text-school-blue font-bold text-xl md:text-2xl">珠海市第九中学</h1>
+                    <p class="text-xs text-school-gray hidden md:block">Zhuhai No.9 Middle School</p>
                 </div>
             </div>
             
-            <div class="section-divider"></div>
+            <nav class="hidden md:flex items-center space-x-6">
+                <a href="#home" class="text-school-blue hover:text-school-orange transition-colors">首页</a>
+                <a href="#verify" class="text-school-blue hover:text-school-orange transition-colors">身份验证</a>
+                <a href="#import" class="text-school-blue hover:text-school-orange transition-colors">数据导入</a>
+                <a href="#statistics" class="text-school-blue hover:text-school-orange transition-colors">数据统计</a>
+                <a href="#contact" class="text-school-blue hover:text-school-orange transition-colors">联系我们</a>
+            </nav>
             
-            <div class="upload-text">
-                <p><i class="fas fa-file-excel"></i> 上传访客信息表格（支持.xlsx格式）</p>
-                <p style="font-size: 14px; color: #999;">表格需包含：姓名、电话、预约人数、访问日期、时间段</p>
+            <button class="md:hidden text-school-blue text-xl" id="menuToggle">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div class="md:hidden hidden bg-white w-full absolute shadow-lg" id="mobileMenu">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+                <a href="#home" class="text-school-blue hover:text-school-orange py-2 transition-colors">首页</a>
+                <a href="#verify" class="text-school-blue hover:text-school-orange py-2 transition-colors">身份验证</a>
+                <a href="#import" class="text-school-blue hover:text-school-orange py-2 transition-colors">数据导入</a>
+                <a href="#statistics" class="text-school-blue hover:text-school-orange py-2 transition-colors">数据统计</a>
+                <a href="#contact" class="text-school-blue hover:text-school-orange py-2 transition-colors">联系我们</a>
             </div>
-            <input type="file" id="fileInput" accept=".xlsx">
-            <button class="btn btn-full btn-upload" id="uploadBtn">
-                <i class="fas fa-upload"></i> 选择文件上传
-            </button>
-            
-            <!-- 重置数据按钮 -->
-            <button class="btn btn-full btn-reset" id="resetDataBtn">
-                <i class="fas fa-trash"></i> 重置数据（清空所有访客信息）
-            </button>
-            
-            <div class="upload-log" id="uploadLog"></div>
-            <!-- 导入完成按钮 -->
-            <button class="btn btn-full btn-close" id="completeBtn">
-                <i class="fas fa-times"></i> 关闭管理界面
-            </button>
         </div>
-        
-        <!-- 查询结果展示区 -->
-        <div id="successResult" class="result success">
-            <p><strong>预约状态：</strong>预约成功</p>
-            <p><strong>访客姓名：</strong><span id="visitorName"></span></p>
-            <p><strong>联系电话：</strong><span id="visitorPhone"></span></p>
-            <p><strong>预约人数：</strong><span id="visitorCount"></span></p>
-            <p><strong>访问日期：</strong><span id="visitDate"></span></p>
-            <p><strong>时间段：</strong><span id="visitTime"></span></p>
-        </div>
-        <div id="failResult" class="result fail">
-            <p>未查询到您的预约信息，请确认手机号是否正确，或联系接待人员核实。</p>
-        </div>
-        <div id="uploadResult" class="result warning">
-            <p id="uploadMessage"></p>
-        </div>
-        
-        <div class="footer">
-            <p>珠海市第九中学 版权所有 © 2025</p>
-        </div>
-    </div>
+    </header>
 
-    <!-- 引入xlsx解析库 -->
-    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
-    
+    <!-- 英雄区域 -->
+    <section id="home" class="pt-24 pb-16 md:pt-32 md:pb-24 bg-gradient-to-br from-school-blue to-blue-800 text-white">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row items-center">
+                <div class="md:w-1/2 mb-10 md:mb-0">
+                    <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight text-shadow mb-4">
+                        欢迎校友<br>回家看看
+                    </h1>
+                    <p class="text-blue-100 text-lg mb-8 max-w-lg">
+                        国庆校友返校活动期间，凭手机号码验证即可入校，重温校园时光，共叙师生情谊。
+                    </p>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#verify" class="bg-school-orange hover:bg-orange-600 text-white font-medium py-3 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl">
+                            立即验证 <i class="fa fa-arrow-right ml-2"></i>
+                        </a>
+                        <a href="#import" class="bg-white/20 backdrop-blur-sm hover:bg-white/30 text-white font-medium py-3 px-6 rounded-lg transition-all">
+                            导入数据 <i class="fa fa-upload ml-2"></i>
+                        </a>
+                    </div>
+                </div>
+                <div class="md:w-1/2 flex justify-center">
+                    <div class="relative w-full max-w-md">
+                        <img src="https://picsum.photos/id/24/600/400" alt="珠海市第九中学校园风光" class="rounded-xl shadow-2xl">
+                        <div class="absolute -bottom-5 -left-5 bg-school-orange text-white p-4 rounded-lg shadow-lg">
+                            <p class="font-bold">活动时间</p>
+                            <p>10月1日 - 10月8日</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 学校简介 -->
+    <section class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-school-blue mb-4">珠海市第九中学</h2>
+                <div class="w-20 h-1 bg-school-orange mx-auto"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-school-light rounded-xl p-6 card-hover">
+                    <div class="bg-school-blue/10 w-14 h-14 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-history text-2xl text-school-blue"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-school-blue">学校历史</h3>
+                    <p class="text-gray-600">
+                        珠海市第九中学是珠海市政府于2005年7月创办的公办初级中学，2006年迁至现址香洲区安富街100号。学校占地面积2.4万㎡，建筑面积约3万㎡，教学设施按省一级学校标准配备。
+                    </p>
+                </div>
+                
+                <div class="bg-school-light rounded-xl p-6 card-hover">
+                    <div class="bg-school-blue/10 w-14 h-14 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-flag text-2xl text-school-blue"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-school-blue">办学理念</h3>
+                    <p class="text-gray-600">
+                        学校秉承"立德树人，持续发展"的办学理念，注重学生综合素质培养，形成了鲜明的办学特色和优良的校风学风。
+                    </p>
+                </div>
+                
+                <div class="bg-school-light rounded-xl p-6 card-hover">
+                    <div class="bg-school-blue/10 w-14 h-14 rounded-full flex items-center justify-center mb-4">
+                        <i class="fa fa-users text-2xl text-school-blue"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 text-school-blue">校友网络</h3>
+                    <p class="text-gray-600">
+                        学校拥有广泛的校友网络，遍布各行各业，校友们始终关心母校发展，积极参与学校各项活动，形成了强大的九中力量。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 验证区域 -->
+    <section id="verify" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-school-blue mb-4">校友身份验证</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">输入您的手机号码进行验证，验证通过后即可入校参加国庆返校活动</p>
+                <div class="w-20 h-1 bg-school-orange mx-auto mt-4"></div>
+            </div>
+            
+            <div class="max-w-2xl mx-auto">
+                <div class="bg-white rounded-2xl shadow-xl p-8 transform transition-all">
+                    <form id="verifyForm" class="space-y-6">
+                        <div>
+                            <label for="phone" class="block text-gray-700 font-medium mb-2">手机号码</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-gray-500">
+                                    <i class="fa fa-phone"></i>
+                                </span>
+                                <input type="tel" id="phone" name="phone" 
+                                    class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-school-blue focus:border-school-blue transition-all"
+                                    placeholder="请输入您的手机号码" 
+                                    pattern="1[3-9]\d{9}" 
+                                    required>
+                            </div>
+                            <p class="mt-1 text-sm text-gray-500">请输入您在校友登记时填写的手机号码</p>
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <input id="remember" name="remember" type="checkbox" 
+                                class="h-4 w-4 text-school-blue focus:ring-school-blue border-gray-300 rounded">
+                            <label for="remember" class="ml-2 block text-sm text-gray-700">
+                                记住我的信息（仅本次活动有效）
+                            </label>
+                        </div>
+                        
+                        <button type="submit" 
+                            class="w-full bg-school-blue hover:bg-blue-800 text-white font-bold py-3 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl flex justify-center items-center">
+                            <span>验证身份</span>
+                            <i class="fa fa-check-circle ml-2"></i>
+                        </button>
+                    </form>
+                    
+                    <!-- 验证结果 -->
+                    <div id="resultSuccess" class="mt-6 hidden">
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fa fa-check-circle text-green-500 text-xl"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-green-800">验证成功！</h3>
+                                    <div class="mt-2 text-sm text-green-700">
+                                        <p>欢迎回家，校友！您已通过验证，可以进入校园参加活动。</p>
+                                        <p class="mt-1">您的预约信息：<span id="bookingInfo" class="font-medium"></span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="resultError" class="mt-6 hidden">
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fa fa-times-circle text-red-500 text-xl"></i>
+                                </div>
+                                <div class="ml-3">
+                                    <h3 class="text-sm font-medium text-red-800">验证失败</h3>
+                                    <div class="mt-2 text-sm text-red-700">
+                                        <p>抱歉，未找到该手机号码的登记信息。请确认号码是否正确，或联系现场工作人员。</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据导入区域 -->
+    <section id="import" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-school-blue mb-4">校友数据导入</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">上传Excel文件批量导入校友信息，支持.xlsx和.xls格式</p>
+                <div class="w-20 h-1 bg-school-orange mx-auto mt-4"></div>
+            </div>
+            
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-school-light rounded-2xl shadow-lg p-8">
+                    <!-- 文件上传区域 -->
+                    <div id="fileDropArea" class="file-drop-area rounded-xl p-10 text-center mb-8 cursor-pointer">
+                        <input type="file" id="fileInput" accept=".xlsx, .xls" class="hidden">
+                        <div class="flex flex-col items-center">
+                            <div class="bg-school-blue/10 w-16 h-16 rounded-full flex items-center justify-center mb-4">
+                                <i class="fa fa-file-excel-o text-3xl text-school-blue"></i>
+                            </div>
+                            <h3 class="text-xl font-bold text-school-blue mb-2">拖放Excel文件到此处</h3>
+                            <p class="text-gray-600 mb-4">或点击选择文件</p>
+                            <button id="browseButton" class="bg-school-blue hover:bg-blue-800 text-white font-medium py-2 px-6 rounded-lg transition-all">
+                                选择Excel文件
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 文件信息 -->
+                    <div id="fileInfo" class="hidden mb-6 p-4 bg-white rounded-lg shadow">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center">
+                                <i class="fa fa-file-excel-o text-school-blue text-xl mr-3"></i>
+                                <div>
+                                    <p id="fileName" class="font-medium text-gray-900"></p>
+                                    <p id="fileSize" class="text-sm text-gray-500"></p>
+                                </div>
+                            </div>
+                            <button id="removeFile" class="text-gray-400 hover:text-red-500 transition-colors">
+                                <i class="fa fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 导入选项 -->
+                    <div id="importOptions" class="hidden mb-6 space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">数据导入方式</label>
+                            <div class="flex space-x-4">
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="importMode" value="replace" class="text-school-blue focus:ring-school-blue" checked>
+                                    <span class="ml-2 text-gray-700">替换现有数据</span>
+                                </label>
+                                <label class="inline-flex items-center">
+                                    <input type="radio" name="importMode" value="append" class="text-school-blue focus:ring-school-blue">
+                                    <span class="ml-2 text-gray-700">追加到现有数据</span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">数据列匹配</label>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">姓名列</label>
+                                    <select id="nameColumn" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-school-blue focus:border-school-blue">
+                                        <!-- 选项将在文件解析后动态生成 -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">电话列</label>
+                                    <select id="phoneColumn" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-school-blue focus:border-school-blue">
+                                        <!-- 选项将在文件解析后动态生成 -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">预约人数列</label>
+                                    <select id="peopleColumn" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-school-blue focus:border-school-blue">
+                                        <!-- 选项将在文件解析后动态生成 -->
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm text-gray-500 mb-1">访问日期列</label>
+                                    <select id="dateColumn" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-school-blue focus:border-school-blue">
+                                        <!-- 选项将在文件解析后动态生成 -->
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 导入按钮 -->
+                    <div class="text-center">
+                        <button id="importButton" class="hidden bg-school-orange hover:bg-orange-600 text-white font-bold py-3 px-8 rounded-lg transition-all shadow-lg hover:shadow-xl">
+                            开始导入 <i class="fa fa-upload ml-2"></i>
+                        </button>
+                        
+                        <!-- 导入进度 -->
+                        <div id="importProgress" class="hidden">
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-2">
+                                <div id="progressBar" class="bg-school-blue h-2.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p id="progressText" class="text-sm text-gray-600">准备导入...</p>
+                        </div>
+                        
+                        <!-- 导入结果 -->
+                        <div id="importSuccess" class="hidden mt-6 p-4 bg-green-50 border border-green-200 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fa fa-check-circle text-green-500 mr-2"></i>
+                                <p class="text-green-700"><span id="importedCount"></span> 条校友数据导入成功！</p>
+                            </div>
+                        </div>
+                        
+                        <div id="importError" class="hidden mt-6 p-4 bg-red-50 border border-red-200 rounded-lg">
+                            <div class="flex items-center">
+                                <i class="fa fa-times-circle text-red-500 mr-2"></i>
+                                <p class="text-red-700" id="errorMessage">数据导入失败，请检查文件格式是否正确。</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-8 bg-blue-50 border border-blue-100 rounded-lg p-6">
+                    <h3 class="text-lg font-bold text-school-blue mb-3 flex items-center">
+                        <i class="fa fa-info-circle mr-2"></i> 导入说明
+                    </h3>
+                    <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                        <li>支持的文件格式：.xlsx 和 .xls</li>
+                        <li>Excel文件应包含至少姓名和电话号码列</li>
+                        <li>访问日期格式建议为：YYYY-MM-DD（例如：2025-10-01）</li>
+                        <li>时间段建议填写：8:00-11:30 或 15:00-17:00</li>
+                        <li>导入前请确保数据格式正确，避免导入失败</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据统计区域 -->
+    <section id="statistics" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-school-blue mb-4">返校数据统计</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">实时展示校友返校情况统计数据，方便活动管理</p>
+                <div class="w-20 h-1 bg-school-orange mx-auto mt-4"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+                <div class="bg-white rounded-xl p-6 text-center card-hover">
+                    <div class="text-4xl font-bold text-school-blue mb-2" id="totalAlumni">0</div>
+                    <p class="text-gray-600">登记校友总数</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 text-center card-hover">
+                    <div class="text-4xl font-bold text-school-blue mb-2" id="todayCheckin">0</div>
+                    <p class="text-gray-600">今日入校人数</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 text-center card-hover">
+                    <div class="text-4xl font-bold text-school-blue mb-2" id="totalCheckin">0</div>
+                    <p class="text-gray-600">累计入校人数</p>
+                </div>
+                
+                <div class="bg-white rounded-xl p-6 text-center card-hover">
+                    <div class="text-4xl font-bold text-school-blue mb-2" id="checkinRate">0%</div>
+                    <p class="text-gray-600">返校率</p>
+                </div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-school-blue mb-4">每日预约人数</h3>
+                    <div class="h-80">
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-bold text-school-blue mb-4">时间段分布</h3>
+                    <div class="h-80">
+                        <canvas id="timeSlotChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 校友名单表格（管理员视图） -->
+            <div class="mt-12 bg-white rounded-xl shadow-lg overflow-hidden">
+                <div class="p-6 border-b border-gray-200">
+                    <h3 class="text-xl font-bold text-school-blue">校友登记信息表</h3>
+                    <p class="text-gray-600 text-sm mt-1">实时更新的校友登记信息</p>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">序号</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">姓名</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">手机号码</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">预约人数</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">访问日期</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">时间段</th>
+                                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">入校状态</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200" id="alumniTable">
+                            <!-- 表格内容将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 bg-gray-50 flex justify-between items-center">
+                    <p class="text-sm text-gray-600">显示 1 至 <span id="showingCount">0</span> 条，共 <span id="totalCount">0</span> 条记录</p>
+                    <div class="flex space-x-2">
+                        <button id="prevPage" class="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white hover:bg-gray-50" disabled>上一页</button>
+                        <button id="currentPage" class="px-3 py-1 border border-school-blue bg-school-blue text-white rounded-md text-sm">1</button>
+                        <button id="nextPage" class="px-3 py-1 border border-gray-300 rounded-md text-sm bg-white hover:bg-gray-50" disabled>下一页</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系我们 -->
+    <section id="contact" class="py-16 bg-school-light">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold text-school-blue mb-4">联系我们</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">如有任何疑问，请联系活动组委会</p>
+                <div class="w-20 h-1 bg-school-orange mx-auto mt-4"></div>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <h3 class="text-xl font-bold text-school-blue mb-6">活动咨询</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-start">
+                            <div class="bg-school-blue/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-map-marker text-school-blue"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900">学校地址</h4>
+                                <p class="text-gray-600">珠海市香洲区安富街100号</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-school-blue/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-phone text-school-blue"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900">联系电话</h4>
+                                <p class="text-gray-600">0756-XXXXXXXX</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-school-blue/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-envelope text-school-blue"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900">电子邮箱</h4>
+                                <p class="text-gray-600">contact@zh9ms.edu.cn</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start">
+                            <div class="bg-school-blue/10 p-3 rounded-full mr-4">
+                                <i class="fa fa-clock-o text-school-blue"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-medium text-gray-900">活动时间</h4>
+                                <p class="text-gray-600">10月1日 - 10月8日 9:00 - 17:00</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow-lg p-8">
+                    <h3 class="text-xl font-bold text-school-blue mb-6">发送咨询</h3>
+                    <form class="space-y-4">
+                        <div>
+                            <label for="name" class="block text-gray-700 font-medium mb-2">姓名</label>
+                            <input type="text" id="name" name="name" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-school-blue focus:border-school-blue transition-all"
+                                placeholder="请输入您的姓名">
+                        </div>
+                        
+                        <div>
+                            <label for="contactPhone" class="block text-gray-700 font-medium mb-2">手机号码</label>
+                            <input type="tel" id="contactPhone" name="contactPhone" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-school-blue focus:border-school-blue transition-all"
+                                placeholder="请输入您的手机号码">
+                        </div>
+                        
+                        <div>
+                            <label for="message" class="block text-gray-700 font-medium mb-2">咨询内容</label>
+                            <textarea id="message" name="message" rows="4"
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-school-blue focus:border-school-blue transition-all"
+                                placeholder="请输入您的咨询内容"></textarea>
+                        </div>
+                        
+                        <button type="submit" 
+                            class="w-full bg-school-blue hover:bg-blue-800 text-white font-bold py-3 px-6 rounded-lg transition-all shadow-md hover:shadow-lg">
+                            发送消息 <i class="fa fa-paper-plane ml-2"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-school-blue text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <div class="bg-white text-school-blue p-2 rounded-lg">
+                            <i class="fa fa-graduation-cap text-xl"></i>
+                        </div>
+                        <h3 class="font-bold text-xl">珠海市第九中学</h3>
+                    </div>
+                    <p class="text-blue-100 text-sm">
+                        立德树人，持续发展，培养德智体美劳全面发展的社会主义建设者和接班人。
+                    </p>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4">快速链接</h4>
+                    <ul class="space-y-2 text-blue-100">
+                        <li><a href="#home" class="hover:text-white transition-colors">首页</a></li>
+                        <li><a href="#verify" class="hover:text-white transition-colors">身份验证</a></li>
+                        <li><a href="#import" class="hover:text-white transition-colors">数据导入</a></li>
+                        <li><a href="#statistics" class="hover:text-white transition-colors">数据统计</a></li>
+                        <li><a href="#contact" class="hover:text-white transition-colors">联系我们</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4">活动信息</h4>
+                    <ul class="space-y-2 text-blue-100">
+                        <li>活动时间：10月1日 - 10月8日</li>
+                        <li>开放时间：9:00 - 17:00</li>
+                        <li>入校要求：校友凭验证入校</li>
+                        <li>活动咨询：0756-XXXXXXXX</li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold text-lg mb-4">关注我们</h4>
+                    <div class="flex space-x-4 mb-4">
+                        <a href="#" class="bg-white/20 hover:bg-white/30 w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="bg-white/20 hover:bg-white/30 w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="bg-white/20 hover:bg-white/30 w-10 h-10 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fa fa-instagram text-xl"></i>
+                        </a>
+                    </div>
+                    <p class="text-blue-100 text-sm">
+                        扫描二维码，关注学校公众号获取更多活动信息
+                    </p>
+                </div>
+            </div>
+            
+            <div class="border-t border-blue-700 mt-8 pt-8 text-center text-blue-200 text-sm">
+                <p>© 2023 珠海市第九中学 版权所有 | 粤ICP备XXXXXXXX号</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
     <script>
-        // 存储默认图片地址 - 现在可以通过"设为默认"按钮更新
-        let DEFAULT_BG_IMAGE = localStorage.getItem('systemDefaultBgImage') || 'https://picsum.photos/id/1067/1920/1080';
-        let DEFAULT_LOGO_STYLE = JSON.parse(localStorage.getItem('systemDefaultLogoStyle')) || {
-            backgroundColor: '#1a73e8',
-            text: '珠海九中'
-        };
+        // 校友数据库
+        let alumniDatabase = [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let workbook = null;
         
-        // 从本地存储加载访客数据，如果没有则使用默认数据
-        let visitorData = JSON.parse(localStorage.getItem('visitorData')) || {
-            "13800138000": {
-                name: "张三",
-                phone: "13800138000",
-                count: 2,
-                date: "2025-10-01",
-                time: "10:00-12:00"
-            },
-            "13900139000": {
-                name: "王五",
-                phone: "13900139000",
-                count: 1,
-                date: "2025-10-02",
-                time: "14:30-16:00"
-            }
-        };
-
-        // 获取页面元素
-        const phoneInput = document.getElementById("phoneInput");
-        const queryBtn = document.getElementById("queryBtn");
-        const uploadBtn = document.getElementById("uploadBtn");
-        const completeBtn = document.getElementById("completeBtn");
-        const resetDataBtn = document.getElementById("resetDataBtn"); // 重置数据按钮
-        const fileInput = document.getElementById("fileInput");
-        const successResult = document.getElementById("successResult");
-        const failResult = document.getElementById("failResult");
-        const uploadResult = document.getElementById("uploadResult");
-        const uploadMessage = document.getElementById("uploadMessage");
-        const uploadLog = document.getElementById("uploadLog");
-        const uploadArea = document.getElementById("uploadArea");
-        const adminBtn = document.getElementById("adminBtn");
-        const adminLogin = document.getElementById("adminLogin");
-        const adminPassword = document.getElementById("adminPassword");
-        const loginBtn = document.getElementById("loginBtn");
-        
-        // 图片上传相关元素
-        const bgImageBtn = document.getElementById("bgImageBtn");
-        const bgImageInput = document.getElementById("bgImageInput");
-        const resetBgBtn = document.getElementById("resetBgBtn");
-        const setBgAsDefaultBtn = document.getElementById("setBgAsDefaultBtn"); // 设为默认背景按钮
-        const logoImageBtn = document.getElementById("logoImageBtn");
-        const logoImageInput = document.getElementById("logoImageInput");
-        const resetLogoBtn = document.getElementById("resetLogoBtn");
-        const setLogoAsDefaultBtn = document.getElementById("setLogoAsDefaultBtn"); // 设为默认Logo按钮
-        const schoolBadge = document.querySelector(".school-badge");
-        
-        // 结果展示元素
-        const visitorName = document.getElementById("visitorName");
-        const visitorPhone = document.getElementById("visitorPhone");
-        const visitorCount = document.getElementById("visitorCount");
-        const visitDate = document.getElementById("visitDate");
-        const visitTime = document.getElementById("visitTime");
-
-        // 页面加载时恢复保存的图片设置（Base64格式）
-        window.addEventListener('DOMContentLoaded', () => {
-            loadSavedImages();
-        });
-        
-        // 页面关闭前保存访客数据和系统默认图片设置到本地存储
-        window.addEventListener('beforeunload', () => {
-            localStorage.setItem('visitorData', JSON.stringify(visitorData));
-            localStorage.setItem('systemDefaultBgImage', DEFAULT_BG_IMAGE);
-            localStorage.setItem('systemDefaultLogoStyle', JSON.stringify(DEFAULT_LOGO_STYLE));
-        });
-        
-        // 加载保存的图片设置（Base64格式）
-        function loadSavedImages() {
-            // 先加载用户自定义图片，如果没有则使用系统默认图片
-            const savedBgImage = localStorage.getItem('customBgImage');
-            if (savedBgImage) {
-                document.body.style.backgroundImage = `url('${savedBgImage}')`;
+        // 导航栏滚动效果
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('py-2', 'shadow-lg');
+                navbar.classList.remove('py-3', 'shadow-md');
             } else {
-                document.body.style.backgroundImage = `url('${DEFAULT_BG_IMAGE}')`;
-            }
-            
-            // 加载Logo图片（Base64格式）
-            const savedLogoImage = localStorage.getItem('customLogoImage');
-            if (savedLogoImage) {
-                schoolBadge.style.backgroundImage = `url('${savedLogoImage}')`;
-                schoolBadge.style.backgroundColor = 'transparent';
-                schoolBadge.textContent = '';
-            } else {
-                schoolBadge.style.backgroundImage = 'none';
-                schoolBadge.style.backgroundColor = DEFAULT_LOGO_STYLE.backgroundColor;
-                schoolBadge.textContent = DEFAULT_LOGO_STYLE.text;
-            }
-        }
-
-        // 管理员按钮点击事件 - 显示登录区域
-        adminBtn.addEventListener("click", function() {
-            adminLogin.style.display = adminLogin.style.display === "block" ? "none" : "block";
-            // 切换显示状态时聚焦密码框
-            if (adminLogin.style.display === "block") {
-                adminPassword.focus();
-            }
-        });
-
-        // 登录按钮点击事件
-        loginBtn.addEventListener("click", function() {
-            const password = adminPassword.value.trim();
-            // 验证密码
-            if (password === "zhsdjzx123456") {
-                // 密码正确，显示上传区域，隐藏登录区域
-                uploadArea.style.display = "block";
-                adminLogin.style.display = "none";
-                adminPassword.value = "";
-                showUploadMessage("登录成功，您可以上传访客信息表格和自定义图片", "success");
-            } else {
-                // 密码错误
-                alert("密码错误，请重新输入");
-                adminPassword.value = "";
-                adminPassword.focus();
-            }
-        });
-
-        // 导入完成按钮点击事件 - 收起上传区域
-        completeBtn.addEventListener("click", function() {
-            uploadArea.style.display = "none";
-            uploadLog.innerHTML = ""; // 清空上传日志
-            uploadResult.style.display = "none"; // 隐藏上传结果消息
-        });
-
-        // 重置数据按钮点击事件
-        resetDataBtn.addEventListener("click", function() {
-            // 二次确认，防止误操作
-            if (confirm("确定要清空所有访客数据吗？此操作不可恢复！")) {
-                // 清空访客数据
-                visitorData = {};
-                // 更新本地存储
-                localStorage.setItem('visitorData', JSON.stringify(visitorData));
-                // 显示操作结果
-                showUploadMessage("所有访客数据已成功清空", "success");
-                // 清空上传日志
-                uploadLog.innerHTML = "";
-                addUploadLog("所有访客数据已清空", "success");
-            }
-        });
-
-        // 设为默认背景按钮点击事件
-        setBgAsDefaultBtn.addEventListener('click', () => {
-            const currentBgImage = document.body.style.backgroundImage;
-            if (!currentBgImage || currentBgImage === 'none') {
-                showUploadMessage("请先上传或选择一张背景图片", "warning");
-                return;
-            }
-            
-            // 提取当前背景图片的URL
-            const urlMatch = currentBgImage.match(/url\(['"]?(.*?)['"]?\)/);
-            if (!urlMatch || !urlMatch[1]) {
-                showUploadMessage("无法获取当前背景图片信息", "error");
-                return;
-            }
-            
-            const currentBgUrl = urlMatch[1];
-            
-            if (confirm("确定要将当前背景图片设为系统默认图片吗？\n此操作将影响所有用户的初始显示。")) {
-                // 更新系统默认背景图片
-                DEFAULT_BG_IMAGE = currentBgUrl;
-                // 保存到本地存储
-                localStorage.setItem('systemDefaultBgImage', DEFAULT_BG_IMAGE);
-                showUploadMessage("背景图片已成功设为系统默认", "success");
-                addUploadLog("背景图片设为系统默认", "success");
+                navbar.classList.add('py-3', 'shadow-md');
+                navbar.classList.remove('py-2', 'shadow-lg');
             }
         });
         
-        // 设为默认Logo按钮点击事件
-        setLogoAsDefaultBtn.addEventListener('click', () => {
-            const currentLogoImage = schoolBadge.style.backgroundImage;
-            
-            if (!currentLogoImage || currentLogoImage === 'none') {
-                showUploadMessage("请先上传或选择一个Logo图片", "warning");
-                return;
-            }
-            
-            // 提取当前Logo图片的URL
-            const urlMatch = currentLogoImage.match(/url\(['"]?(.*?)['"]?\)/);
-            if (!urlMatch || !urlMatch[1]) {
-                showUploadMessage("无法获取当前Logo图片信息", "error");
-                return;
-            }
-            
-            const currentLogoUrl = urlMatch[1];
-            
-            if (confirm("确定要将当前Logo图片设为系统默认图片吗？\n此操作将影响所有用户的初始显示。")) {
-                // 更新系统默认Logo
-                DEFAULT_LOGO_STYLE = {
-                    imageUrl: currentLogoUrl,
-                    backgroundColor: schoolBadge.style.backgroundColor,
-                    text: schoolBadge.textContent
-                };
-                // 保存到本地存储
-                localStorage.setItem('systemDefaultLogoStyle', JSON.stringify(DEFAULT_LOGO_STYLE));
-                showUploadMessage("Logo图片已成功设为系统默认", "success");
-                addUploadLog("Logo图片设为系统默认", "success");
-            }
-        });
-
-        // 背景图片上传按钮点击事件
-        bgImageBtn.addEventListener('click', () => {
-            bgImageInput.click();
+        // 移动端菜单切换
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobileMenu');
+            mobileMenu.classList.toggle('hidden');
         });
         
-        // 学校Logo上传按钮点击事件
-        logoImageBtn.addEventListener('click', () => {
-            logoImageInput.click();
-        });
-        
-        // 恢复默认背景按钮点击事件
-        resetBgBtn.addEventListener('click', () => {
-            if (confirm(`确定要恢复为默认背景图片吗？`)) {
-                document.body.style.backgroundImage = `url('${DEFAULT_BG_IMAGE}')`;
-                localStorage.removeItem('customBgImage');
-                showUploadMessage("背景图片已恢复默认", "success");
-            }
-        });
-        
-        // 恢复默认Logo按钮点击事件
-        resetLogoBtn.addEventListener('click', () => {
-            if (confirm(`确定要恢复为默认学校Logo吗？`)) {
-                if (DEFAULT_LOGO_STYLE.imageUrl) {
-                    schoolBadge.style.backgroundImage = `url('${DEFAULT_LOGO_STYLE.imageUrl}')`;
-                    schoolBadge.style.backgroundColor = DEFAULT_LOGO_STYLE.backgroundColor;
-                    schoolBadge.textContent = DEFAULT_LOGO_STYLE.text;
-                } else {
-                    schoolBadge.style.backgroundImage = 'none';
-                    schoolBadge.style.backgroundColor = DEFAULT_LOGO_STYLE.backgroundColor;
-                    schoolBadge.textContent = DEFAULT_LOGO_STYLE.text;
-                }
-                localStorage.removeItem('customLogoImage');
-                showUploadMessage("学校Logo已恢复默认", "success");
-            }
-        });
-        
-        // 背景图片选择事件 - 转换为Base64
-        bgImageInput.addEventListener('change', (e) => {
-            handleImageUpload(e, 'bg');
-        });
-        
-        // Logo图片选择事件 - 转换为Base64
-        logoImageInput.addEventListener('change', (e) => {
-            handleImageUpload(e, 'logo');
-        });
-        
-        // 处理图片上传并转换为Base64
-        function handleImageUpload(e, type) {
-            const file = e.target.files[0];
-            if (!file) return;
-            
-            // 验证文件类型
-            if (!file.type.startsWith('image/')) {
-                showUploadMessage("请上传图片格式的文件", "error");
-                return;
-            }
-            
-            // 验证文件大小（限制5MB以内，Base64会增加约30%体积）
-            if (file.size > 5 * 1024 * 1024) {
-                showUploadMessage("图片文件大小不能超过5MB", "error");
-                return;
-            }
-            
-            const reader = new FileReader();
-            // 读取文件并转换为Base64编码
-            reader.onload = function(e) {
-                try {
-                    // e.target.result 已经是Base64格式的图片数据 (data:image/xxx;base64,xxxx...)
-                    const base64Image = e.target.result;
+        // 平滑滚动
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                const targetElement = document.querySelector(targetId);
+                
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
                     
-                    if (type === 'bg') {
-                        // 设置背景图片（使用Base64数据）
-                        document.body.style.backgroundImage = `url('${base64Image}')`;
-                        // 保存Base64数据到本地存储
-                        localStorage.setItem('customBgImage', base64Image);
-                        showUploadMessage("背景图片上传成功（已转换为Base64格式）", "success");
-                        addUploadLog("背景图片上传成功", "success");
-                    } else if (type === 'logo') {
-                        // 设置Logo图片（使用Base64数据）
-                        schoolBadge.style.backgroundImage = `url('${base64Image}')`;
-                        schoolBadge.style.backgroundColor = 'transparent';
-                        schoolBadge.textContent = '';
-                        // 保存Base64数据到本地存储
-                        localStorage.setItem('customLogoImage', base64Image);
-                        showUploadMessage("学校Logo上传成功（已转换为Base64格式）", "success");
-                        addUploadLog("学校Logo上传成功", "success");
-                    }
-                    
-                    // 重置文件输入
-                    e.target.value = "";
-                } catch (err) {
-                    showUploadMessage(`图片处理错误：${err.message}`, "error");
-                    console.error("图片处理错误：", err);
+                    // 关闭移动端菜单
+                    document.getElementById('mobileMenu').classList.add('hidden');
                 }
-            };
-            
-            // 以Base64格式读取文件
-            reader.readAsDataURL(file);
-        }
-
-        // 查询按钮点击事件
-        queryBtn.addEventListener("click", function() {
-            // 隐藏所有结果
-            successResult.style.display = "none";
-            failResult.style.display = "none";
-            uploadResult.style.display = "none";
-
-            // 获取输入的手机号（去除空格）
-            const inputPhone = phoneInput.value.trim();
-            // 简单验证手机号格式
-            if (!/^1[3-9]\d{9}$/.test(inputPhone)) {
-                alert("请输入正确的11位手机号");
-                return;
-            }
-
-            // 匹配预约数据
-            const visitorInfo = visitorData[inputPhone];
-            if (visitorInfo) {
-                // 显示成功结果并填充数据
-                visitorName.textContent = visitorInfo.name;
-                visitorPhone.textContent = visitorInfo.phone;
-                visitorCount.textContent = visitorInfo.count;
-                visitDate.textContent = visitorInfo.date;
-                visitTime.textContent = visitorInfo.time;
-                successResult.style.display = "block";
-            } else {
-                // 显示失败结果
-                failResult.style.display = "block";
-            }
+            });
         });
-
-        // 上传按钮点击事件
-        uploadBtn.addEventListener("click", function() {
+        
+        // 文件上传功能
+        const fileDropArea = document.getElementById('fileDropArea');
+        const fileInput = document.getElementById('fileInput');
+        const browseButton = document.getElementById('browseButton');
+        const fileInfo = document.getElementById('fileInfo');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const removeFile = document.getElementById('removeFile');
+        const importOptions = document.getElementById('importOptions');
+        const importButton = document.getElementById('importButton');
+        const importProgress = document.getElementById('importProgress');
+        const progressBar = document.getElementById('progressBar');
+        const progressText = document.getElementById('progressText');
+        const importSuccess = document.getElementById('importSuccess');
+        const importError = document.getElementById('importError');
+        const importedCount = document.getElementById('importedCount');
+        const errorMessage = document.getElementById('errorMessage');
+        
+        // 文件列选择器
+        const nameColumn = document.getElementById('nameColumn');
+        const phoneColumn = document.getElementById('phoneColumn');
+        const peopleColumn = document.getElementById('peopleColumn');
+        const dateColumn = document.getElementById('dateColumn');
+        
+        // 表格分页控制
+        const prevPage = document.getElementById('prevPage');
+        const currentPageEl = document.getElementById('currentPage');
+        const nextPage = document.getElementById('nextPage');
+        const showingCount = document.getElementById('showingCount');
+        const totalCount = document.getElementById('totalCount');
+        
+        // 点击浏览文件
+        browseButton.addEventListener('click', () => {
             fileInput.click();
         });
-
-        // 文件选择事件
-        fileInput.addEventListener("change", handleFileUpload);
-
-        // 处理文件上传
-        function handleFileUpload(e) {
-            const file = e.target.files[0];
+        
+        // 拖放功能
+        fileDropArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileDropArea.classList.add('active');
+        });
+        
+        fileDropArea.addEventListener('dragleave', () => {
+            fileDropArea.classList.remove('active');
+        });
+        
+        fileDropArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileDropArea.classList.remove('active');
+            
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFileSelection();
+            }
+        });
+        
+        // 点击上传区域
+        fileDropArea.addEventListener('click', (e) => {
+            if (e.target !== browseButton && !fileInfo.classList.contains('hidden')) {
+                fileInput.click();
+            }
+        });
+        
+        // 文件选择处理
+        fileInput.addEventListener('change', handleFileSelection);
+        
+        // 移除文件
+        removeFile.addEventListener('click', () => {
+            fileInput.value = '';
+            fileInfo.classList.add('hidden');
+            importOptions.classList.add('hidden');
+            importButton.classList.add('hidden');
+            workbook = null;
+        });
+        
+        // 处理文件选择
+        function handleFileSelection() {
+            const file = fileInput.files[0];
             if (!file) return;
-
-            // 验证文件类型
-            if (file.type !== "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" && 
-                !file.name.endsWith(".xlsx")) {
-                showUploadMessage("请上传.xlsx格式的电子表格", "error");
+            
+            // 检查文件类型
+            if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+                showError('请选择Excel文件（.xlsx 或 .xls格式）');
                 return;
             }
-
-            // 清空上传日志
-            uploadLog.innerHTML = "";
-
+            
+            // 显示文件信息
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileInfo.classList.remove('hidden');
+            
+            // 读取文件
             const reader = new FileReader();
+            
             reader.onload = function(e) {
                 try {
                     // 解析Excel文件
                     const data = new Uint8Array(e.target.result);
-                    const workbook = XLSX.read(data, { type: "array" });
+                    workbook = XLSX.read(data, { type: 'array' });
                     
                     // 获取第一个工作表
                     const firstSheetName = workbook.SheetNames[0];
                     const worksheet = workbook.Sheets[firstSheetName];
                     
                     // 转换为JSON
-                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
                     
-                    if (jsonData.length === 0) {
-                        showUploadMessage("表格中没有数据", "warning");
+                    if (jsonData.length < 2) {
+                        showError('Excel文件内容为空或格式不正确');
                         return;
                     }
-
-                    // 验证表头
-                    const requiredFields = ["姓名", "电话", "预约人数", "访问日期", "时间段"];
-                    const firstRow = jsonData[0];
-                    const missingFields = requiredFields.filter(field => !Object.keys(firstRow).includes(field));
                     
-                    if (missingFields.length > 0) {
-                        showUploadMessage(`表格缺少必要列：${missingFields.join('、')}`, "error");
-                        return;
-                    }
-
-                    // 处理上传的数据
-                    let successCount = 0;
-                    let errorCount = 0;
+                    // 获取表头
+                    const headers = jsonData[0];
                     
-                    jsonData.forEach((row, index) => {
-                        try {
-                            const phone = row["电话"].toString().trim();
-                            
-                            // 验证手机号
-                            if (!/^1[3-9]\d{9}$/.test(phone)) {
-                                throw new Error("手机号格式不正确");
-                            }
-                            
-                            // 验证预约人数
-                            if (!Number.isInteger(row["预约人数"]) || row["预约人数"] < 1) {
-                                throw new Error("预约人数必须是正整数");
-                            }
-                            
-                            // 保存数据
-                            visitorData[phone] = {
-                                name: row["姓名"]?.toString().trim() || "未知",
-                                phone: phone,
-                                count: row["预约人数"],
-                                date: row["访问日期"]?.toString().trim() || "未知",
-                                time: row["时间段"]?.toString().trim() || "未知"
-                            };
-                            
-                            successCount++;
-                            addUploadLog(`第${index + 1}行：${row["姓名"]} 导入成功`, "success");
-                        } catch (err) {
-                            errorCount++;
-                            addUploadLog(`第${index + 1}行：导入失败 - ${err.message}`, "error");
-                        }
-                    });
+                    // 生成列选择选项
+                    populateColumnSelectors(headers);
                     
-                    // 保存数据到本地存储
-                    localStorage.setItem('visitorData', JSON.stringify(visitorData));
+                    // 显示导入选项和按钮
+                    importOptions.classList.remove('hidden');
+                    importButton.classList.remove('hidden');
+                    importSuccess.classList.add('hidden');
+                    importError.classList.add('hidden');
                     
-                    showUploadMessage(`上传完成，成功导入 ${successCount} 条，失败 ${errorCount} 条`, "success");
-                } catch (err) {
-                    showUploadMessage(`文件解析错误：${err.message}`, "error");
-                    console.error("Excel解析错误：", err);
+                } catch (error) {
+                    console.error('解析Excel文件出错:', error);
+                    showError('解析文件时出错，请检查文件格式是否正确');
                 }
             };
             
+            reader.onerror = function() {
+                showError('读取文件时出错');
+            };
+            
             reader.readAsArrayBuffer(file);
-            
-            // 重置文件输入，允许重复选择同一文件
-            fileInput.value = "";
         }
-
-        // 显示上传结果消息
-        function showUploadMessage(message, type) {
-            uploadMessage.textContent = message;
-            uploadResult.className = "result " + (type === "error" ? "fail" : type === "success" ? "success" : "warning");
-            uploadResult.style.display = "block";
+        
+        // 生成列选择下拉选项
+        function populateColumnSelectors(headers) {
+            // 清空现有选项
+            nameColumn.innerHTML = '';
+            phoneColumn.innerHTML = '';
+            peopleColumn.innerHTML = '';
+            dateColumn.innerHTML = '';
             
-            // 3秒后自动隐藏成功消息
-            if (type === "success") {
-                setTimeout(() => {
-                    uploadResult.style.display = "none";
-                }, 3000);
+            // 添加默认选项
+            const defaultOption = document.createElement('option');
+            defaultOption.value = '';
+            defaultOption.textContent = '请选择...';
+            
+            // 为每个选择器添加选项
+            [nameColumn, phoneColumn, peopleColumn, dateColumn].forEach(selector => {
+                const clone = defaultOption.cloneNode(true);
+                selector.appendChild(clone);
+            });
+            
+            // 添加表头选项
+            headers.forEach((header, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = header || `列 ${index + 1}`;
+                
+                // 尝试自动匹配列
+                const headerText = (header || '').toString().toLowerCase();
+                if (headerText.includes('姓') || headerText.includes('名')) {
+                    nameColumn.appendChild(option.cloneNode(true));
+                    nameColumn.value = index;
+                } else if (headerText.includes('电') || headerText.includes('话') || headerText.includes('手机')) {
+                    phoneColumn.appendChild(option.cloneNode(true));
+                    phoneColumn.value = index;
+                } else if (headerText.includes('人') || headerText.includes('数')) {
+                    peopleColumn.appendChild(option.cloneNode(true));
+                    peopleColumn.value = index;
+                } else if (headerText.includes('日') || headerText.includes('期')) {
+                    dateColumn.appendChild(option.cloneNode(true));
+                    dateColumn.value = index;
+                } else {
+                    // 如果没有匹配，添加到所有选择器
+                    [nameColumn, phoneColumn, peopleColumn, dateColumn].forEach(selector => {
+                        selector.appendChild(option.cloneNode(true));
+                    });
+                }
+            });
+        }
+        
+        // 开始导入
+        importButton.addEventListener('click', startImport);
+        
+        // 开始导入数据
+        function startImport() {
+            // 验证选择
+            if (!workbook) {
+                showError('请先选择Excel文件');
+                return;
             }
+            
+            if (!nameColumn.value || !phoneColumn.value) {
+                showError('请至少选择姓名列和电话列');
+                return;
+            }
+            
+            // 隐藏之前的结果
+            importSuccess.classList.add('hidden');
+            importError.classList.add('hidden');
+            
+            // 显示进度
+            importProgress.classList.remove('hidden');
+            progressBar.style.width = '0%';
+            progressText.textContent = '准备导入...';
+            
+            // 获取第一个工作表
+            const firstSheetName = workbook.SheetNames[0];
+            const worksheet = workbook.Sheets[firstSheetName];
+            
+            // 转换为JSON
+            const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+            
+            if (jsonData.length < 2) {
+                showError('Excel文件中没有数据');
+                importProgress.classList.add('hidden');
+                return;
+            }
+            
+            // 解析数据
+            setTimeout(() => {
+                try {
+                    const newData = [];
+                    const totalRows = jsonData.length - 1; // 减去表头
+                    
+                    // 遍历数据行
+                    for (let i = 1; i < jsonData.length; i++) {
+                        const row = jsonData[i];
+                        
+                        // 跳过空行
+                        if (!row || row.every(cell => !cell)) continue;
+                        
+                        // 解析行数据
+                        const alumni = {
+                            "姓名": row[nameColumn.value] || '',
+                            "电话": (row[phoneColumn.value] || '').toString().replace(/\D/g, ''), // 只保留数字
+                            "预约人数": peopleColumn.value ? parseInt(row[peopleColumn.value] || 1) : 1,
+                            "访问日期": dateColumn.value ? formatDate(row[dateColumn.value]) : getDefaultDate(),
+                            "时间段": "15:00-17:00", // 默认时间段
+                            "入校状态": false
+                        };
+                        
+                        // 验证必要字段
+                        if (alumni.姓名 && alumni.电话) {
+                            newData.push(alumni);
+                        }
+                        
+                        // 更新进度
+                        const progress = Math.round((i / totalRows) * 100);
+                        progressBar.style.width = `${progress}%`;
+                        progressText.textContent = `正在导入: ${i}/${totalRows} 条记录`;
+                    }
+                    
+                    // 处理导入模式
+                    const importMode = document.querySelector('input[name="importMode"]:checked').value;
+                    if (importMode === 'replace') {
+                        // 替换现有数据
+                        alumniDatabase = newData;
+                    } else {
+                        // 追加到现有数据，避免重复
+                        newData.forEach(newAlumni => {
+                            const exists = alumniDatabase.some(
+                                existing => existing.电话 === newAlumni.电话
+                            );
+                            if (!exists) {
+                                alumniDatabase.push(newAlumni);
+                            }
+                        });
+                    }
+                    
+                    // 完成导入
+                    progressBar.style.width = '100%';
+                    progressText.textContent = '导入完成';
+                    
+                    setTimeout(() => {
+                        importProgress.classList.add('hidden');
+                        importedCount.textContent = newData.length;
+                        importSuccess.classList.remove('hidden');
+                        
+                        // 更新表格和统计信息
+                        currentPage = 1;
+                        generateAlumniTable();
+                        updateStatistics();
+                        initCharts();
+                    }, 500);
+                    
+                } catch (error) {
+                    console.error('导入数据时出错:', error);
+                    importProgress.classList.add('hidden');
+                    showError('导入数据时出错: ' + error.message);
+                }
+            }, 500);
         }
-
-        // 添加上传日志
-        function addUploadLog(message, type) {
-            const logItem = document.createElement("div");
-            logItem.className = `log-item log-${type}`;
-            logItem.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
-            uploadLog.appendChild(logItem);
-            // 滚动到底部
-            uploadLog.scrollTop = uploadLog.scrollHeight;
+        
+        // 显示错误信息
+        function showError(message) {
+            errorMessage.textContent = message;
+            importError.classList.remove('hidden');
+            importSuccess.classList.add('hidden');
         }
-
-        // 允许按Enter键登录
-        adminPassword.addEventListener("keyup", function(event) {
-            if (event.key === "Enter") {
-                loginBtn.click();
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            else if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+            else return (bytes / 1048576).toFixed(1) + ' MB';
+        }
+        
+        // 格式化日期
+        function formatDate(dateValue) {
+            if (!dateValue) return getDefaultDate();
+            
+            // 如果是日期对象
+            if (dateValue instanceof Date) {
+                return formatDateString(dateValue);
+            }
+            
+            // 如果是数字（Excel日期格式）
+            if (typeof dateValue === 'number') {
+                const date = XLSX.SSF.parse_date_code(dateValue);
+                return `${date.y}-${padZero(date.m)}-${padZero(date.d)}`;
+            }
+            
+            // 如果是字符串
+            if (typeof dateValue === 'string') {
+                // 尝试解析各种日期格式
+                const parsed = new Date(dateValue);
+                if (!isNaN(parsed.getTime())) {
+                    return formatDateString(parsed);
+                }
+                
+                // 尝试其他格式
+                const parts = dateValue.match(/(\d{4}|\d{2})[^\d]+(\d{1,2})[^\d]+(\d{1,2})/);
+                if (parts && parts.length >= 4) {
+                    let year = parseInt(parts[1]);
+                    const month = parseInt(parts[2]);
+                    const day = parseInt(parts[3]);
+                    
+                    // 处理两位数年份
+                    if (year < 100) year += 2000;
+                    
+                    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+                        return `${year}-${padZero(month)}-${padZero(day)}`;
+                    }
+                }
+            }
+            
+            // 如果无法解析，返回默认日期
+            return getDefaultDate();
+        }
+        
+        // 格式化日期字符串
+        function formatDateString(date) {
+            return `${date.getFullYear()}-${padZero(date.getMonth() + 1)}-${padZero(date.getDate())}`;
+        }
+        
+        // 数字补零
+        function padZero(num) {
+            return num < 10 ? '0' + num : num;
+        }
+        
+        // 获取默认日期（今天或活动开始日期）
+        function getDefaultDate() {
+            const today = new Date();
+            const startDate = new Date('2025-10-01');
+            const endDate = new Date('2025-10-08');
+            
+            // 如果今天在活动期间内，返回今天
+            if (today >= startDate && today <= endDate) {
+                return formatDateString(today);
+            }
+            
+            // 否则返回活动开始日期
+            return '2025-10-01';
+        }
+        
+        // 验证表单提交
+        document.getElementById('verifyForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const phoneInput = document.getElementById('phone');
+            const phone = phoneInput.value.trim();
+            
+            // 验证结果元素
+            const resultSuccess = document.getElementById('resultSuccess');
+            const resultError = document.getElementById('resultError');
+            const bookingInfo = document.getElementById('bookingInfo');
+            
+            // 隐藏之前的结果
+            resultSuccess.classList.add('hidden');
+            resultError.classList.add('hidden');
+            
+            // 检查是否有数据
+            if (alumniDatabase.length === 0) {
+                resultError.querySelector('p').textContent = '暂无校友数据，请先导入Excel文件。';
+                resultError.classList.remove('hidden');
+                return;
+            }
+            
+            // 显示加载状态
+            const submitButton = this.querySelector('button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 验证中...';
+            
+            // 模拟API请求延迟
+            setTimeout(() => {
+                // 从数据库中查找匹配的电话号码
+                const matchedAlumni = alumniDatabase.find(alumni => alumni.电话 === phone);
+                
+                // 验证逻辑
+                if (matchedAlumni) {
+                    // 显示预约信息
+                    bookingInfo.textContent = `${matchedAlumni.姓名}，您预约于${matchedAlumni.访问日期} ${matchedAlumni.时间段}入校，同行${matchedAlumni.预约人数}人`;
+                    
+                    // 如果尚未入校，更新状态为已入校
+                    if (!matchedAlumni.入校状态) {
+                        matchedAlumni.入校状态 = true;
+                        // 更新表格数据
+                        generateAlumniTable();
+                        // 更新统计数据
+                        updateStatistics();
+                        initCharts();
+                    }
+                    
+                    resultSuccess.classList.remove('hidden');
+                } else {
+                    resultError.querySelector('p').textContent = '抱歉，未找到该手机号码的登记信息。请确认号码是否正确，或联系现场工作人员。';
+                    resultError.classList.remove('hidden');
+                }
+                
+                // 恢复按钮状态
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalText;
+                
+                // 如果勾选了记住信息，则本地存储
+                if (document.getElementById('remember').checked) {
+                    localStorage.setItem('alumniPhone', phone);
+                }
+            }, 1500);
+        });
+        
+        // 页面加载时检查本地存储的手机号
+        window.addEventListener('load', function() {
+            const savedPhone = localStorage.getItem('alumniPhone');
+            if (savedPhone) {
+                document.getElementById('phone').value = savedPhone;
+                document.getElementById('remember').checked = true;
+            }
+            
+            // 初始化图表
+            initCharts();
+            
+            // 生成校友表格数据
+            generateAlumniTable();
+            
+            // 初始化统计数据
+            updateStatistics();
+        });
+        
+        // 更新统计数据
+        function updateStatistics() {
+            // 总登记人数
+            const totalAlumniCount = alumniDatabase.length;
+            document.getElementById('totalAlumni').textContent = totalAlumniCount;
+            totalCount.textContent = totalAlumniCount;
+            
+            // 计算今日日期
+            const today = new Date().toISOString().split('T')[0];
+            
+            // 今日入校人数
+            const todayCheckin = alumniDatabase.filter(alumni => 
+                alumni.入校状态 && alumni.访问日期 === today
+            ).length;
+            document.getElementById('todayCheckin').textContent = todayCheckin;
+            
+            // 累计入校人数
+            const totalCheckin = alumniDatabase.filter(alumni => alumni.入校状态).length;
+            document.getElementById('totalCheckin').textContent = totalCheckin;
+            
+            // 返校率
+            const checkinRate = totalAlumniCount > 0 ? Math.round((totalCheckin / totalAlumniCount) * 100) : 0;
+            document.getElementById('checkinRate').textContent = `${checkinRate}%`;
+            
+            // 更新分页控制
+            updatePagination();
+        }
+        
+        // 更新分页控制
+        function updatePagination() {
+            const totalPages = Math.ceil(alumniDatabase.length / itemsPerPage);
+            
+            // 更新当前页显示
+            currentPageEl.textContent = currentPage;
+            
+            // 禁用/启用分页按钮
+            prevPage.disabled = currentPage === 1;
+            nextPage.disabled = currentPage >= totalPages || totalPages === 0;
+        }
+        
+        // 上一页
+        prevPage.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                generateAlumniTable();
+                updatePagination();
             }
         });
-
-        // 允许按Enter键查询
-        phoneInput.addEventListener("keyup", function(event) {
-            if (event.key === "Enter") {
-                queryBtn.click();
+        
+        // 下一页
+        nextPage.addEventListener('click', () => {
+            const totalPages = Math.ceil(alumniDatabase.length / itemsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                generateAlumniTable();
+                updatePagination();
             }
         });
+        
+        // 初始化统计图表
+        function initCharts() {
+            // 销毁现有图表
+            if (window.dailyChartInstance) {
+                window.dailyChartInstance.destroy();
+            }
+            if (window.timeSlotChartInstance) {
+                window.timeSlotChartInstance.destroy();
+            }
+            
+            // 按日期统计预约人数
+            const dateData = {};
+            // 初始化所有活动日期
+            for (let i = 1; i <= 8; i++) {
+                const date = `2025-10-${i.toString().padStart(2, '0')}`;
+                dateData[date] = 0;
+            }
+            
+            // 统计每天的预约人数
+            alumniDatabase.forEach(alumni => {
+                if (dateData.hasOwnProperty(alumni.访问日期)) {
+                    dateData[alumni.访问日期]++;
+                } else {
+                    // 对于不在活动日期范围内的日期，统一归为其他
+                    if (!dateData['其他日期']) {
+                        dateData['其他日期'] = 0;
+                    }
+                    dateData['其他日期']++;
+                }
+            });
+            
+            // 每日预约人数图表
+            const dailyCtx = document.getElementById('dailyChart').getContext('2d');
+            window.dailyChartInstance = new Chart(dailyCtx, {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(dateData).map(date => 
+                        date === '其他日期' ? date : date.split('-').slice(1).join('/')
+                    ),
+                    datasets: [{
+                        label: '预约人数',
+                        data: Object.values(dateData),
+                        backgroundColor: '#1E40AF',
+                        borderRadius: 6
+                    }, {
+                        label: '已入校人数',
+                        data: Object.keys(dateData).map(date => 
+                            date === '其他日期' 
+                                ? alumniDatabase.filter(alumni => !dateData.hasOwnProperty(alumni.访问日期) && alumni.入校状态).length
+                                : alumniDatabase.filter(alumni => alumni.访问日期 === date && alumni.入校状态).length
+                        ),
+                        backgroundColor: '#F97316',
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+            
+            // 时间段分布统计
+            const timeSlotData = {};
+            
+            alumniDatabase.forEach(alumni => {
+                const slot = alumni.时间段 || '未指定';
+                if (!timeSlotData[slot]) {
+                    timeSlotData[slot] = 0;
+                }
+                timeSlotData[slot]++;
+            });
+            
+            // 时间段分布图表
+            const timeSlotCtx = document.getElementById('timeSlotChart').getContext('2d');
+            window.timeSlotChartInstance = new Chart(timeSlotCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(timeSlotData),
+                    datasets: [{
+                        data: Object.values(timeSlotData),
+                        backgroundColor: [
+                            '#1E40AF', '#3B82F6', '#60A5FA', '#93C5FD',
+                            '#F97316', '#FB923C', '#FDBA74', '#FFEDD5'
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                boxWidth: 12,
+                                padding: 15
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // 生成校友表格数据
+        function generateAlumniTable() {
+            const tableBody = document.getElementById('alumniTable');
+            tableBody.innerHTML = '';
+            
+            if (alumniDatabase.length === 0) {
+                // 显示空数据提示
+                const emptyRow = document.createElement('tr');
+                emptyRow.innerHTML = `
+                    <td colspan="7" class="px-6 py-10 text-center text-gray-500">
+                        <div class="flex flex-col items-center">
+                            <i class="fa fa-file-text-o text-4xl mb-3 text-gray-300"></i>
+                            <p>暂无校友数据，请先导入Excel文件</p>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(emptyRow);
+                showingCount.textContent = '0';
+                return;
+            }
+            
+            // 计算分页数据
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, alumniDatabase.length);
+            const displayData = alumniDatabase.slice(startIndex, endIndex);
+            
+            // 更新显示数量
+            showingCount.textContent = displayData.length;
+            
+            // 生成表格行
+            displayData.forEach((alumni, index) => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50 transition-colors';
+                
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${startIndex + index + 1}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${alumni.姓名}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${alumni.电话}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${alumni.预约人数}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${alumni.访问日期}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${alumni.时间段}</td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${alumni.入校状态 ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'}">
+                            ${alumni.入校状态 ? '已入校' : '未入校'}
+                        </span>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
     </script>
 </body>
 </html>
