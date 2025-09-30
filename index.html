@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>珠海市第九中学 - 预约信息验证系统</title>
+    <!-- 引入Font Awesome图标库 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: "Microsoft YaHei", "Arial", sans-serif; }
+        
+        body { 
+            /* 背景图片设置：居中显示，固定定位，全屏覆盖 */
+            background: url('https://picsum.photos/id/1067/1920/1080') no-repeat center center fixed;
+            background-size: cover;
+            padding: 20px;
+            position: relative;
+            min-height: 100vh;
+            transition: background-image 0.3s ease;
+        }
+        
+        /* 背景遮罩层，增强文字可读性 */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.85);
+            z-index: -1;
+        }
+        
+        .container { 
+            max-width: 700px; 
+            margin: 30px auto; 
+            background: white; 
+            padding: 30px; 
+            border-radius: 12px; 
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15); 
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* 顶部学校标识区域 */
+        .school-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        /* 学校标识(logo)样式与位置 */
+        .school-badge {
+            width: 100px;
+            height: 100px;
+            background-color: #1a73e8;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            text-align: center;
+            padding: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            margin: 0 auto 15px;
+            background-size: cover;
+            background-position: center;
+            transition: all 0.3s ease;
+        }
+        
+        h1 { 
+            text-align: center; 
+            color: #1a73e8; 
+            margin-bottom: 10px; 
+            font-size: 24px; 
+            line-height: 1.4;
+        }
+        
+        .school-subtitle {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .input-group { 
+            margin-bottom: 20px; 
+        }
+        
+        label { 
+            display: block; 
+            margin-bottom: 8px; 
+            color: #555; 
+            font-weight: 500; 
+            font-size: 15px;
+        }
+        
+        #phoneInput, #adminPassword { 
+            width: 100%; 
+            padding: 14px; 
+            border: 1px solid #ddd; 
+            border-radius: 6px; 
+            font-size: 16px;
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+        
+        #phoneInput:focus, #adminPassword:focus {
+            border-color: #1a73e8;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+        
+        .btn { 
+            padding: 10px 16px; 
+            background: #1a73e8; 
+            color: white; 
+            border: none; 
+            border-radius: 6px; 
+            font-size: 14px; 
+            cursor: pointer; 
+            transition: all 0.3s;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        
+        .btn:hover { 
+            background: #0d5bbc; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        /* 后台管理按钮样式 */
+        .btn-admin {
+            background: #fbbc05;
+            color: #333;
+            width: 100%;
+            margin-top: 15px;
+            padding: 12px;
+        }
+        
+        .btn-admin:hover {
+            background: #f9a825;
+        }
+        
+        .btn-full {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            margin-bottom: 12px;
+        }
+        
+        .btn-upload { 
+            background: #34a853; 
+        }
+        
+        .btn-upload:hover { 
+            background: #2a8644; 
+        }
+        
+        .btn-close { 
+            background: #5f6368; 
+        }
+        
+        .btn-close:hover { 
+            background: #424242; 
+        }
+        
+        /* 重置数据按钮样式 - 使用红色强调 */
+        .btn-reset {
+            background: #ea4335;
+        }
+        
+        .btn-reset:hover {
+            background: #d93025;
+        }
+        
+        /* 设为默认按钮样式 - 使用紫色强调 */
+        .btn-set-default {
+            background: #8e24aa;
+        }
+        
+        .btn-set-default:hover {
+            background: #7b1fa2;
+        }
+        
+        .upload-area { 
+            margin: 25px 0; 
+            padding: 25px; 
+            border: 2px dashed #ddd; 
+            border-radius: 8px; 
+            text-align: center; 
+            background-color: #f9f9f9;
+            display: none; /* 默认隐藏上传区域 */
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* 图片上传控制区 */
+        .image-controls {
+            margin: 20px 0;
+            padding: 15px;
+            background-color: #f0f7ff;
+            border-radius: 8px;
+        }
+        
+        .image-control-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .image-control-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .image-control-group label {
+            flex-basis: 100%;
+        }
+        
+        .image-btn {
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        #fileInput, #bgImageInput, #logoImageInput { display: none; }
+        
+        .upload-text { 
+            color: #666; 
+            margin-bottom: 15px; 
+            line-height: 1.6;
+        }
+        
+        .result { 
+            padding: 18px; 
+            border-radius: 6px; 
+            display: none; 
+            margin-top: 20px;
+            animation: fadeIn 0.5s;
+        }
+        
+        .success { 
+            background: #e6f4ea; 
+            color: #137333; 
+            border: 1px solid #b7e1cd; 
+        }
+        
+        .fail { 
+            background: #fce8e6; 
+            color: #d93025; 
+            border: 1px solid #f8d7da; 
+        }
+        
+        .warning { 
+            background: #fff8e6; 
+            color: #e37400; 
+            border: 1px solid #ffe0b2; 
+        }
+        
+        .result p { 
+            margin: 10px 0; 
+            font-size: 15px; 
+            line-height: 1.6;
+        }
+        
+        .section-divider { 
+            margin: 25px 0; 
+            height: 1px; 
+            background: #eee; 
+            position: relative;
+        }
+        
+        .section-divider::after {
+            content: "或";
+            position: absolute;
+            left: 50%;
+            top: -10px;
+            transform: translateX(-50%);
+            background: white;
+            padding: 0 10px;
+            color: #999;
+            font-size: 14px;
+        }
+        
+        .upload-log { 
+            max-height: 200px; 
+            overflow-y: auto; 
+            margin-top: 20px; 
+            margin-bottom: 20px;
+            padding: 15px; 
+            border: 1px solid #eee; 
+            border-radius: 6px; 
+            background-color: white;
+        }
+        
+        .log-item { 
+            margin: 6px 0; 
+            padding: 6px; 
+            font-size: 14px; 
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        
+        .log-item:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .log-success { 
+            color: #137333; 
+        }
+        
+        .log-error { 
+            color: #d93025; 
+        }
+        
+        .admin-login {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #777;
+            font-size: 14px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        /* 功能区域卡片样式 */
+        .feature-card {
+            background: #f9f9f9;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        
+        .feature-card h3 {
+            color: #1a73e8;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        /* 响应式设计：在小屏幕设备上调整布局 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+                margin: 15px;
+            }
+            
+            h1 {
+                font-size: 20px;
+            }
+            
+            .school-badge {
+                width: 80px;
+                height: 80px;
+                font-size: 14px;
+            }
+            
+            .image-control-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .image-btn {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部学校标识区域 -->
+        <div class="school-header">
+            <!-- 学校logo位置：位于页面顶部中央 -->
+            <div class="school-badge">珠海九中</div>
+            <h1>珠海市第九中学预约信息验证系统</h1>
+            <div class="school-subtitle">访客快速查询与管理平台</div>
+        </div>
+        
+        <!-- 查询区域 - 功能卡片样式 -->
+        <div class="feature-card">
+            <h3><i class="fas fa-search"></i> 访客查询</h3>
+            <div class="input-group">
+                <label for="phoneInput">请输入预约手机号查询</label>
+                <input type="tel" id="phoneInput" placeholder="例如：138****1234" maxlength="11">
+            </div>
+            <button class="btn btn-full" id="queryBtn">
+                <i class="fas fa-search"></i> 查询预约信息
+            </button>
+            
+            <!-- 后台管理按钮移至此处 -->
+            <button class="btn btn-admin" id="adminBtn">
+                <i class="fas fa-shield-alt"></i> 后台管理入口
+            </button>
+        </div>
+        
+        <!-- 后台管理登录区域 -->
+        <div class="admin-login" id="adminLogin">
+            <h3><i class="fas fa-cog"></i> 系统管理</h3>
+            <div class="input-group">
+                <label for="adminPassword">请输入管理员密码</label>
+                <input type="password" id="adminPassword" placeholder="输入管理密码">
+            </div>
+            <button class="btn btn-full" id="loginBtn">
+                <i class="fas fa-sign-in-alt"></i> 登录管理系统
+            </button>
+        </div>
+        
+        <!-- 上传区域 (默认隐藏) -->
+        <div class="upload-area" id="uploadArea">
+            <h3><i class="fas fa-database"></i> 数据管理</h3>
+            
+            <!-- 图片上传控制区 -->
+            <div class="image-controls">
+                <h4 style="margin-bottom: 15px; color: #1a73e8; font-size: 16px;">自定义图片设置</h4>
+                
+                <div class="image-control-group">
+                    <label>背景图片设置：</label>
+                    <button class="btn image-btn" id="bgImageBtn">
+                        <i class="fas fa-image"></i> 上传图片
+                    </button>
+                    <button class="btn btn-set-default image-btn" id="setBgAsDefaultBtn">
+                        <i class="fas fa-check-circle"></i> 设为默认
+                    </button>
+                    <button class="btn btn-close image-btn" id="resetBgBtn">
+                        <i class="fas fa-undo"></i> 恢复默认
+                    </button>
+                    <input type="file" id="bgImageInput" accept="image/*">
+                </div>
+                
+                <div class="image-control-group">
+                    <label>学校Logo设置：</label>
+                    <button class="btn image-btn" id="logoImageBtn">
+                        <i class="fas fa-upload"></i> 上传Logo
+                    </button>
+                    <button class="btn btn-set-default image-btn" id="setLogoAsDefaultBtn">
+                        <i class="fas fa-check-circle"></i> 设为默认
+                    </button>
+                    <button class="btn btn-close image-btn" id="resetLogoBtn">
+                        <i class="fas fa-undo"></i> 恢复默认
+                    </button>
+                    <input type="file" id="logoImageInput" accept="image/*">
+                </div>
+            </div>
+            
+            <div class="section-divider"></div>
+            
+            <div class="upload-text">
+                <p><i class="fas fa-file-excel"></i> 上传访客信息表格（支持.xlsx格式）</p>
+                <p style="font-size: 14px; color: #999;">表格需包含：姓名、电话、预约人数、访问日期、时间段</p>
+            </div>
+            <input type="file" id="fileInput" accept=".xlsx">
+            <button class="btn btn-full btn-upload" id="uploadBtn">
+                <i class="fas fa-upload"></i> 选择文件上传
+            </button>
+            
+            <!-- 重置数据按钮 -->
+            <button class="btn btn-full btn-reset" id="resetDataBtn">
+                <i class="fas fa-trash"></i> 重置数据（清空所有访客信息）
+            </button>
+            
+            <div class="upload-log" id="uploadLog"></div>
+            <!-- 导入完成按钮 -->
+            <button class="btn btn-full btn-close" id="completeBtn">
+                <i class="fas fa-times"></i> 关闭管理界面
+            </button>
+        </div>
+        
+        <!-- 查询结果展示区 -->
+        <div id="successResult" class="result success">
+            <p><strong>预约状态：</strong>预约成功</p>
+            <p><strong>访客姓名：</strong><span id="visitorName"></span></p>
+            <p><strong>联系电话：</strong><span id="visitorPhone"></span></p>
+            <p><strong>预约人数：</strong><span id="visitorCount"></span></p>
+            <p><strong>访问日期：</strong><span id="visitDate"></span></p>
+            <p><strong>时间段：</strong><span id="visitTime"></span></p>
+        </div>
+        <div id="failResult" class="result fail">
+            <p>未查询到您的预约信息，请确认手机号是否正确，或联系接待人员核实。</p>
+        </div>
+        <div id="uploadResult" class="result warning">
+            <p id="uploadMessage"></p>
+        </div>
+        
+        <div class="footer">
+            <p>珠海市第九中学 版权所有 © 2025</p>
+        </div>
+    </div>
+
+    <!-- 引入xlsx解析库 -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.3/package/dist/xlsx.full.min.js"></script>
+    
+    <script>
+        // 存储默认图片地址 - 现在可以通过"设为默认"按钮更新
+        let DEFAULT_BG_IMAGE = localStorage.getItem('systemDefaultBgImage') || 'https://picsum.photos/id/1067/1920/1080';
+        let DEFAULT_LOGO_STYLE = JSON.parse(localStorage.getItem('systemDefaultLogoStyle')) || {
+            backgroundColor: '#1a73e8',
+            text: '珠海九中'
+        };
+        
+        // 从本地存储加载访客数据，如果没有则使用默认数据
+        let visitorData = JSON.parse(localStorage.getItem('visitorData')) || {
+            "13800138000": {
+                name: "张三",
+                phone: "13800138000",
+                count: 2,
+                date: "2025-10-01",
+                time: "10:00-12:00"
+            },
+            "13900139000": {
+                name: "王五",
+                phone: "13900139000",
+                count: 1,
+                date: "2025-10-02",
+                time: "14:30-16:00"
+            }
+        };
+
+        // 获取页面元素
+        const phoneInput = document.getElementById("phoneInput");
+        const queryBtn = document.getElementById("queryBtn");
+        const uploadBtn = document.getElementById("uploadBtn");
+        const completeBtn = document.getElementById("completeBtn");
+        const resetDataBtn = document.getElementById("resetDataBtn"); // 重置数据按钮
+        const fileInput = document.getElementById("fileInput");
+        const successResult = document.getElementById("successResult");
+        const failResult = document.getElementById("failResult");
+        const uploadResult = document.getElementById("uploadResult");
+        const uploadMessage = document.getElementById("uploadMessage");
+        const uploadLog = document.getElementById("uploadLog");
+        const uploadArea = document.getElementById("uploadArea");
+        const adminBtn = document.getElementById("adminBtn");
+        const adminLogin = document.getElementById("adminLogin");
+        const adminPassword = document.getElementById("adminPassword");
+        const loginBtn = document.getElementById("loginBtn");
+        
+        // 图片上传相关元素
+        const bgImageBtn = document.getElementById("bgImageBtn");
+        const bgImageInput = document.getElementById("bgImageInput");
+        const resetBgBtn = document.getElementById("resetBgBtn");
+        const setBgAsDefaultBtn = document.getElementById("setBgAsDefaultBtn"); // 设为默认背景按钮
+        const logoImageBtn = document.getElementById("logoImageBtn");
+        const logoImageInput = document.getElementById("logoImageInput");
+        const resetLogoBtn = document.getElementById("resetLogoBtn");
+        const setLogoAsDefaultBtn = document.getElementById("setLogoAsDefaultBtn"); // 设为默认Logo按钮
+        const schoolBadge = document.querySelector(".school-badge");
+        
+        // 结果展示元素
+        const visitorName = document.getElementById("visitorName");
+        const visitorPhone = document.getElementById("visitorPhone");
+        const visitorCount = document.getElementById("visitorCount");
+        const visitDate = document.getElementById("visitDate");
+        const visitTime = document.getElementById("visitTime");
+
+        // 页面加载时恢复保存的图片设置（Base64格式）
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedImages();
+        });
+        
+        // 页面关闭前保存访客数据和系统默认图片设置到本地存储
+        window.addEventListener('beforeunload', () => {
+            localStorage.setItem('visitorData', JSON.stringify(visitorData));
+            localStorage.setItem('systemDefaultBgImage', DEFAULT_BG_IMAGE);
+            localStorage.setItem('systemDefaultLogoStyle', JSON.stringify(DEFAULT_LOGO_STYLE));
+        });
+        
+        // 加载保存的图片设置（Base64格式）
+        function loadSavedImages() {
+            // 先加载用户自定义图片，如果没有则使用系统默认图片
+            const savedBgImage = localStorage.getItem('customBgImage');
+            if (savedBgImage) {
+                document.body.style.backgroundImage = `url('${savedBgImage}')`;
+            } else {
+                document.body.style.backgroundImage = `url('${DEFAULT_BG_IMAGE}')`;
+            }
+            
+            // 加载Logo图片（Base64格式）
+            const savedLogoImage = localStorage.getItem('customLogoImage');
+            if (savedLogoImage) {
+                schoolBadge.style.backgroundImage = `url('${savedLogoImage}')`;
+                schoolBadge.style.backgroundColor = 'transparent';
+                schoolBadge.textContent = '';
+            } else {
+                schoolBadge.style.backgroundImage = 'none';
+                schoolBadge.style.backgroundColor = DEFAULT_LOGO_STYLE.backgroundColor;
+                schoolBadge.textContent = DEFAULT_LOGO_STYLE.text;
+            }
+        }
+
+        // 管理员按钮点击事件 - 显示登录区域
+        adminBtn.addEventListener("click", function() {
+            adminLogin.style.display = adminLogin.style.display === "block" ? "none" : "block";
+            // 切换显示状态时聚焦密码框
+            if (adminLogin.style.display === "block") {
+                adminPassword.focus();
+            }
+        });
+
+        // 登录按钮点击事件
+        loginBtn.addEventListener("click", function() {
+            const password = adminPassword.value.trim();
+            // 验证密码
+            if (password === "zhsdjzx123456") {
+                // 密码正确，显示上传区域，隐藏登录区域
+                uploadArea.style.display = "block";
+                adminLogin.style.display = "none";
+                adminPassword.value = "";
+                showUploadMessage("登录成功，您可以上传访客信息表格和自定义图片", "success");
+            } else {
+                // 密码错误
+                alert("密码错误，请重新输入");
+                adminPassword.value = "";
+                adminPassword.focus();
+            }
+        });
+
+        // 导入完成按钮点击事件 - 收起上传区域
+        completeBtn.addEventListener("click", function() {
+            uploadArea.style.display = "none";
+            uploadLog.innerHTML = ""; // 清空上传日志
+            uploadResult.style.display = "none"; // 隐藏上传结果消息
+        });
+
+        // 重置数据按钮点击事件
+        resetDataBtn.addEventListener("click", function() {
+            // 二次确认，防止误操作
+            if (confirm("确定要清空所有访客数据吗？此操作不可恢复！")) {
+                // 清空访客数据
+                visitorData = {};
+                // 更新本地存储
+                localStorage.setItem('visitorData', JSON.stringify(visitorData));
+                // 显示操作结果
+                showUploadMessage("所有访客数据已成功清空", "success");
+                // 清空上传日志
+                uploadLog.innerHTML = "";
+                addUploadLog("所有访客数据已清空", "success");
+            }
+        });
+
+        // 设为默认背景按钮点击事件
+        setBgAsDefaultBtn.addEventListener('click', () => {
+            const currentBgImage = document.body.style.backgroundImage;
+            if (!currentBgImage || currentBgImage === 'none') {
+                showUploadMessage("请先上传或选择一张背景图片", "warning");
+                return;
+            }
+            
+            // 提取当前背景图片的URL
+            const urlMatch = currentBgImage.match(/url\(['"]?(.*?)['"]?\)/);
+            if (!urlMatch || !urlMatch[1]) {
+                showUploadMessage("无法获取当前背景图片信息", "error");
+                return;
+            }
+            
+            const currentBgUrl = urlMatch[1];
+            
+            if (confirm("确定要将当前背景图片设为系统默认图片吗？\n此操作将影响所有用户的初始显示。")) {
+                // 更新系统默认背景图片
+                DEFAULT_BG_IMAGE = currentBgUrl;
+                // 保存到本地存储
+                localStorage.setItem('systemDefaultBgImage', DEFAULT_BG_IMAGE);
+                showUploadMessage("背景图片已成功设为系统默认", "success");
+                addUploadLog("背景图片设为系统默认", "success");
+            }
+        });
+        
+        // 设为默认Logo按钮点击事件
+        setLogoAsDefaultBtn.addEventListener('click', () => {
+            const currentLogoImage = schoolBadge.style.backgroundImage;
+            
+            if (!currentLogoImage || currentLogoImage === 'none') {
+                showUploadMessage("请先上传或选择一个Logo图片", "warning");
+                return;
+            }
+            
+            // 提取当前Logo图片的URL
+            const urlMatch = currentLogoImage.match(/url\(['"]?(.*?)['"]?\)/);
+            if (!urlMatch || !urlMatch[1]) {
+                showUploadMessage("无法获取当前Logo图片信息", "error");
+                return;
+            }
+            
+            const currentLogoUrl = urlMatch[1];
+            
+            if (confirm("确定要将当前Logo图片设为系统默认图片吗？\n此操作将影响所有用户的初始显示。")) {
+                // 更新系统默认Logo
+                DEFAULT_LOGO_STYLE = {
+                    imageUrl: currentLogoUrl,
+                    backgroundColor: schoolBadge.style.backgroundColor,
+                    text: schoolBadge.textContent
+                };
+                // 保存到本地存储
+                localStorage.setItem('systemDefaultLogoStyle', JSON.stringify(DEFAULT_LOGO_STYLE));
+                showUploadMessage("Logo图片已成功设为系统默认", "success");
+                addUploadLog("Logo图片设为系统默认", "success");
+            }
+        });
+
+        // 背景图片上传按钮点击事件
+        bgImageBtn.addEventListener('click', () => {
+            bgImageInput.click();
+        });
+        
+        // 学校Logo上传按钮点击事件
+        logoImageBtn.addEventListener('click', () => {
+            logoImageInput.click();
+        });
+        
+        // 恢复默认背景按钮点击事件
+        resetBgBtn.addEventListener('click', () => {
+            if (confirm(`确定要恢复为默认背景图片吗？`)) {
+                document.body.style.backgroundImage = `url('${DEFAULT_BG_IMAGE}')`;
+                localStorage.removeItem('customBgImage');
+                showUploadMessage("背景图片已恢复默认", "success");
+            }
+        });
+        
+        // 恢复默认Logo按钮点击事件
+        resetLogoBtn.addEventListener('click', () => {
+            if (confirm(`确定要恢复为默认学校Logo吗？`)) {
+                if (DEFAULT_LOGO_STYLE.imageUrl) {
+                    schoolBadge.style.backgroundImage = `url('${DEFAULT_LOGO_STYLE.imageUrl}')`;
+                    schoolBadge.style.backgroundColor = DEFAULT_LOGO_STYLE.backgroundColor;
+                    schoolBadge.textContent = DEFAULT_LOGO_STYLE.text;
+                } else {
+                    schoolBadge.style.backgroundImage = 'none';
+                    schoolBadge.style.backgroundColor = DEFAULT_LOGO_STYLE.backgroundColor;
+                    schoolBadge.textContent = DEFAULT_LOGO_STYLE.text;
+                }
+                localStorage.removeItem('customLogoImage');
+                showUploadMessage("学校Logo已恢复默认", "success");
+            }
+        });
+        
+        // 背景图片选择事件 - 转换为Base64
+        bgImageInput.addEventListener('change', (e) => {
+            handleImageUpload(e, 'bg');
+        });
+        
+        // Logo图片选择事件 - 转换为Base64
+        logoImageInput.addEventListener('change', (e) => {
+            handleImageUpload(e, 'logo');
+        });
+        
+        // 处理图片上传并转换为Base64
+        function handleImageUpload(e, type) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            // 验证文件类型
+            if (!file.type.startsWith('image/')) {
+                showUploadMessage("请上传图片格式的文件", "error");
+                return;
+            }
+            
+            // 验证文件大小（限制5MB以内，Base64会增加约30%体积）
+            if (file.size > 5 * 1024 * 1024) {
+                showUploadMessage("图片文件大小不能超过5MB", "error");
+                return;
+            }
+            
+            const reader = new FileReader();
+            // 读取文件并转换为Base64编码
+            reader.onload = function(e) {
+                try {
+                    // e.target.result 已经是Base64格式的图片数据 (data:image/xxx;base64,xxxx...)
+                    const base64Image = e.target.result;
+                    
+                    if (type === 'bg') {
+                        // 设置背景图片（使用Base64数据）
+                        document.body.style.backgroundImage = `url('${base64Image}')`;
+                        // 保存Base64数据到本地存储
+                        localStorage.setItem('customBgImage', base64Image);
+                        showUploadMessage("背景图片上传成功（已转换为Base64格式）", "success");
+                        addUploadLog("背景图片上传成功", "success");
+                    } else if (type === 'logo') {
+                        // 设置Logo图片（使用Base64数据）
+                        schoolBadge.style.backgroundImage = `url('${base64Image}')`;
+                        schoolBadge.style.backgroundColor = 'transparent';
+                        schoolBadge.textContent = '';
+                        // 保存Base64数据到本地存储
+                        localStorage.setItem('customLogoImage', base64Image);
+                        showUploadMessage("学校Logo上传成功（已转换为Base64格式）", "success");
+                        addUploadLog("学校Logo上传成功", "success");
+                    }
+                    
+                    // 重置文件输入
+                    e.target.value = "";
+                } catch (err) {
+                    showUploadMessage(`图片处理错误：${err.message}`, "error");
+                    console.error("图片处理错误：", err);
+                }
+            };
+            
+            // 以Base64格式读取文件
+            reader.readAsDataURL(file);
+        }
+
+        // 查询按钮点击事件
+        queryBtn.addEventListener("click", function() {
+            // 隐藏所有结果
+            successResult.style.display = "none";
+            failResult.style.display = "none";
+            uploadResult.style.display = "none";
+
+            // 获取输入的手机号（去除空格）
+            const inputPhone = phoneInput.value.trim();
+            // 简单验证手机号格式
+            if (!/^1[3-9]\d{9}$/.test(inputPhone)) {
+                alert("请输入正确的11位手机号");
+                return;
+            }
+
+            // 匹配预约数据
+            const visitorInfo = visitorData[inputPhone];
+            if (visitorInfo) {
+                // 显示成功结果并填充数据
+                visitorName.textContent = visitorInfo.name;
+                visitorPhone.textContent = visitorInfo.phone;
+                visitorCount.textContent = visitorInfo.count;
+                visitDate.textContent = visitorInfo.date;
+                visitTime.textContent = visitorInfo.time;
+                successResult.style.display = "block";
+            } else {
+                // 显示失败结果
+                failResult.style.display = "block";
+            }
+        });
+
+        // 上传按钮点击事件
+        uploadBtn.addEventListener("click", function() {
+            fileInput.click();
+        });
+
+        // 文件选择事件
+        fileInput.addEventListener("change", handleFileUpload);
+
+        // 处理文件上传
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            // 验证文件类型
+            if (file.type !== "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" && 
+                !file.name.endsWith(".xlsx")) {
+                showUploadMessage("请上传.xlsx格式的电子表格", "error");
+                return;
+            }
+
+            // 清空上传日志
+            uploadLog.innerHTML = "";
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    // 解析Excel文件
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: "array" });
+                    
+                    // 获取第一个工作表
+                    const firstSheetName = workbook.SheetNames[0];
+                    const worksheet = workbook.Sheets[firstSheetName];
+                    
+                    // 转换为JSON
+                    const jsonData = XLSX.utils.sheet_to_json(worksheet);
+                    
+                    if (jsonData.length === 0) {
+                        showUploadMessage("表格中没有数据", "warning");
+                        return;
+                    }
+
+                    // 验证表头
+                    const requiredFields = ["姓名", "电话", "预约人数", "访问日期", "时间段"];
+                    const firstRow = jsonData[0];
+                    const missingFields = requiredFields.filter(field => !Object.keys(firstRow).includes(field));
+                    
+                    if (missingFields.length > 0) {
+                        showUploadMessage(`表格缺少必要列：${missingFields.join('、')}`, "error");
+                        return;
+                    }
+
+                    // 处理上传的数据
+                    let successCount = 0;
+                    let errorCount = 0;
+                    
+                    jsonData.forEach((row, index) => {
+                        try {
+                            const phone = row["电话"].toString().trim();
+                            
+                            // 验证手机号
+                            if (!/^1[3-9]\d{9}$/.test(phone)) {
+                                throw new Error("手机号格式不正确");
+                            }
+                            
+                            // 验证预约人数
+                            if (!Number.isInteger(row["预约人数"]) || row["预约人数"] < 1) {
+                                throw new Error("预约人数必须是正整数");
+                            }
+                            
+                            // 保存数据
+                            visitorData[phone] = {
+                                name: row["姓名"]?.toString().trim() || "未知",
+                                phone: phone,
+                                count: row["预约人数"],
+                                date: row["访问日期"]?.toString().trim() || "未知",
+                                time: row["时间段"]?.toString().trim() || "未知"
+                            };
+                            
+                            successCount++;
+                            addUploadLog(`第${index + 1}行：${row["姓名"]} 导入成功`, "success");
+                        } catch (err) {
+                            errorCount++;
+                            addUploadLog(`第${index + 1}行：导入失败 - ${err.message}`, "error");
+                        }
+                    });
+                    
+                    // 保存数据到本地存储
+                    localStorage.setItem('visitorData', JSON.stringify(visitorData));
+                    
+                    showUploadMessage(`上传完成，成功导入 ${successCount} 条，失败 ${errorCount} 条`, "success");
+                } catch (err) {
+                    showUploadMessage(`文件解析错误：${err.message}`, "error");
+                    console.error("Excel解析错误：", err);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+            
+            // 重置文件输入，允许重复选择同一文件
+            fileInput.value = "";
+        }
+
+        // 显示上传结果消息
+        function showUploadMessage(message, type) {
+            uploadMessage.textContent = message;
+            uploadResult.className = "result " + (type === "error" ? "fail" : type === "success" ? "success" : "warning");
+            uploadResult.style.display = "block";
+            
+            // 3秒后自动隐藏成功消息
+            if (type === "success") {
+                setTimeout(() => {
+                    uploadResult.style.display = "none";
+                }, 3000);
+            }
+        }
+
+        // 添加上传日志
+        function addUploadLog(message, type) {
+            const logItem = document.createElement("div");
+            logItem.className = `log-item log-${type}`;
+            logItem.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i> ${message}`;
+            uploadLog.appendChild(logItem);
+            // 滚动到底部
+            uploadLog.scrollTop = uploadLog.scrollHeight;
+        }
+
+        // 允许按Enter键登录
+        adminPassword.addEventListener("keyup", function(event) {
+            if (event.key === "Enter") {
+                loginBtn.click();
+            }
+        });
+
+        // 允许按Enter键查询
+        phoneInput.addEventListener("keyup", function(event) {
+            if (event.key === "Enter") {
+                queryBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
+    
